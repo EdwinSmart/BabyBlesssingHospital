@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Baby Blessing Hospital - Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; }
+        body { font-family: 'Poppins', sans-serif; background-color: #f8faf9; color: #1f2937; }
+        
+        .container { display: flex; min-height: 100vh; flex-direction: row; }
+        
+        .sidebar { 
+            width: 280px; 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%); 
+            color: white; 
+            padding: 20px 15px; 
+            position: fixed; 
+            height: 100vh; 
+            overflow-y: auto; 
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1); 
+            z-index: 100;
+        }
+
+        .sidebar-header { 
+            margin-bottom: 30px; 
+            text-align: center; 
+            border-bottom: 2px solid rgba(255,255,255,0.2); 
+            padding-bottom: 15px; 
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .sidebar-header h1 { 
+            font-size: 16px; 
+            font-weight: 700; 
+            margin-bottom: 3px; 
+        }
+
+        .sidebar-header p { 
+            font-size: 11px; 
+            opacity: 0.8; 
+        }
+
+        .nav-menu { list-style: none; }
+        .nav-item { margin-bottom: 8px; }
+        .nav-link { 
+            display: flex; 
+            align-items: center; 
+            padding: 11px 12px; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            font-size: 13px; 
+            font-weight: 500; 
+        }
+
+        .nav-link:hover { 
+            background-color: rgba(255,255,255,0.2); 
+            transform: translateX(3px); 
+        }
+
+        .nav-link.active { 
+            background-color: rgba(255,255,255,0.3); 
+            border-left: 4px solid white; 
+            padding-left: 8px; 
+        }
+
+        .nav-icon { 
+            margin-right: 10px; 
+            font-size: 16px; 
+        }
+
+        .main-content { 
+            margin-left: 280px; 
+            flex: 1; 
+            padding: 25px; 
+            overflow-y: auto; 
+            background-color: #f8faf9;
+        }
+
+        .page-header { 
+            margin-bottom: 25px; 
+        }
+
+        .page-header h2 { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: #1f2937; 
+            margin-bottom: 5px; 
+        }
+
+        .page-header p { 
+            font-size: 13px; 
+            color: #6b7280; 
+        }
+
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 25px; 
+        }
+
+        .stat-card { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+            border-left: 4px solid #10b981; 
+            transition: all 0.3s ease; 
+        }
+
+        .stat-card:hover { 
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12); 
+            transform: translateY(-2px); 
+        }
+
+        .stat-label { 
+            font-size: 12px; 
+            color: #6b7280; 
+            font-weight: 500; 
+            margin-bottom: 8px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+        }
+
+        .stat-value { 
+            font-size: 28px; 
+            font-weight: 700; 
+            color: #10b981; 
+            margin-bottom: 5px; 
+        }
+
+        .stat-change { 
+            font-size: 11px; 
+            color: #6b7280; 
+        }
+
+        .btn { 
+            padding: 10px 18px; 
+            border: none; 
+            border-radius: 8px; 
+            font-family: 'Poppins', sans-serif; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            font-size: 13px; 
+        }
+
+        .btn-primary { 
+            background-color: #10b981; 
+            color: white; 
+        }
+
+        .btn-primary:hover { 
+            background-color: #059669; 
+            transform: translateY(-2px); 
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); 
+        }
+
+        .btn-secondary { 
+            background-color: #e5e7eb; 
+            color: #1f2937; 
+        }
+
+        .btn-secondary:hover { 
+            background-color: #d1d5db; 
+        }
+
+        .table-container { 
+            background: white; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+            overflow-x: auto;
+            margin-bottom: 25px; 
+        }
+
+        .table-header { 
+            padding: 15px; 
+            border-bottom: 1px solid #e5e7eb; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            gap: 10px;
+        }
+
+        .table-header h3 { 
+            font-size: 16px; 
+            font-weight: 600; 
+            color: #1f2937; 
+        }
+
+        .table-header input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 12px;
+            width: 250px;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            min-width: 500px;
+        }
+
+        th { 
+            background-color: #f3f4f6; 
+            padding: 12px 15px; 
+            text-align: left; 
+            font-weight: 600; 
+            font-size: 12px; 
+            color: #6b7280; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            border-bottom: 1px solid #e5e7eb; 
+        }
+
+        td { 
+            padding: 12px 15px; 
+            border-bottom: 1px solid #f3f4f6; 
+            font-size: 13px; 
+        }
+
+        tr:hover { 
+            background-color: #f9fafb; 
+        }
+
+        .badge { 
+            display: inline-block; 
+            padding: 5px 10px; 
+            border-radius: 20px; 
+            font-size: 11px; 
+            font-weight: 600; 
+        }
+
+        .badge-success { 
+            background-color: #d1fae5; 
+            color: #065f46; 
+        }
+
+        .badge-warning { 
+            background-color: #fef3c7; 
+            color: #92400e; 
+        }
+
+        .form-group { 
+            margin-bottom: 15px; 
+        }
+
+        label { 
+            display: block; 
+            margin-bottom: 6px; 
+            font-weight: 500; 
+            color: #1f2937; 
+            font-size: 13px; 
+        }
+
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px 12px; 
+            border: 1px solid #d1d5db; 
+            border-radius: 8px; 
+            font-family: 'Poppins', sans-serif; 
+            font-size: 13px; 
+            transition: all 0.3s ease; 
+        }
+
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: #10b981; 
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); 
+        }
+
+        .form-row { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+        }
+
+        .modal { 
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.5); 
+        }
+
+        .modal-content { 
+            background-color: white; 
+            margin: 5% auto; 
+            padding: 25px; 
+            border-radius: 12px; 
+            width: 95%; 
+            max-width: 600px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px; 
+            border-bottom: 1px solid #e5e7eb; 
+            padding-bottom: 12px; 
+        }
+
+        .modal-header h3 { 
+            font-size: 18px; 
+            font-weight: 600; 
+            color: #1f2937; 
+        }
+
+        .close-btn { 
+            background: none; 
+            border: none; 
+            font-size: 24px; 
+            cursor: pointer; 
+            color: #6b7280; 
+        }
+
+        .quick-actions { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 12px; 
+            margin-bottom: 25px; 
+        }
+
+        .action-card { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 12px; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            border: 2px solid transparent; 
+        }
+
+        .action-card:hover { 
+            border-color: #10b981; 
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15); 
+            transform: translateY(-3px); 
+        }
+
+        .action-icon { 
+            font-size: 28px; 
+            margin-bottom: 8px; 
+        }
+
+        .action-label { 
+            font-weight: 600; 
+            color: #1f2937; 
+            font-size: 12px; 
+        }
+
+        .page-content { 
+            display: none; 
+        }
+
+        .page-content.active { 
+            display: block; 
+        }
+
+        .chart-container { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+            margin-bottom: 25px; 
+        }
+
+        .chart-title { 
+            font-size: 15px; 
+            font-weight: 600; 
+            color: #1f2937; 
+            margin-bottom: 15px; 
+        }
+
+        .chart-bar { 
+            display: flex; 
+            align-items: flex-end; 
+            gap: 8px; 
+            height: 150px; 
+            margin-bottom: 15px; 
+        }
+
+        .bar { 
+            flex: 1; 
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%); 
+            border-radius: 6px 6px 0 0; 
+            min-height: 15px; 
+            position: relative; 
+            transition: all 0.3s ease; 
+        }
+
+        .bar:hover { 
+            opacity: 0.8; 
+        }
+
+        .bar-label { 
+            position: absolute; 
+            bottom: -20px; 
+            left: 0; 
+            right: 0; 
+            text-align: center; 
+            font-size: 10px; 
+            color: #6b7280; 
+        }
+
+        .bar-value { 
+            position: absolute; 
+            top: -20px; 
+            left: 0; 
+            right: 0; 
+            text-align: center; 
+            font-size: 10px; 
+            font-weight: 600; 
+            color: #1f2937; 
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 240px; padding: 15px 12px; }
+            .main-content { margin-left: 240px; padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: relative; padding: 15px; margin-bottom: 10px; }
+            .main-content { margin-left: 0; padding: 15px; }
+            .sidebar-header { margin-bottom: 15px; padding-bottom: 12px; }
+            .logo-container { width: 70px; height: 70px; font-size: 35px; }
+            .sidebar-header h1 { font-size: 15px; }
+            .sidebar-header p { font-size: 10px; }
+            .nav-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+            .nav-item { flex: 0 1 calc(50% - 4px); margin-bottom: 0; }
+            .nav-link { padding: 9px 10px; font-size: 12px; justify-content: center; flex-direction: column; }
+            .nav-icon { margin-right: 0; margin-bottom: 4px; font-size: 18px; }
+            .page-header h2 { font-size: 22px; }
+            .stats-grid { grid-template-columns: 1fr; gap: 12px; }
+            .quick-actions { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .action-card { padding: 12px; }
+            .action-icon { font-size: 24px; }
+            .action-label { font-size: 11px; }
+            .table-header { flex-direction: column; align-items: flex-start; }
+            .table-header input { width: 100%; }
+            .modal-content { width: 95%; margin: 20% auto; padding: 20px; }
+            .form-row { grid-template-columns: 1fr; }
+            .btn { padding: 9px 16px; font-size: 12px; }
+        }
+
+        @media (max-width: 480px) {
+            .main-content { padding: 12px; }
+            .page-header h2 { font-size: 20px; }
+            .stat-card { padding: 15px; }
+            .stat-value { font-size: 24px; }
+            .quick-actions { grid-template-columns: 1fr; }
+            .modal-content { margin: 30% auto; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">👶💚</div>
+                <h1>Baby Blessing</h1>
+                <p>Hospital Management</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a class="nav-link active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span><span>Dashboard</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showPage('patients')"><span class="nav-icon">👥</span><span> Patient Registration</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showPage('appointments')"><span class="nav-icon">📅</span><span>Appointments</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showPage('outpatient')"><span class="nav-icon">🏥</span><span>Outpatient</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showPage('maternity')"><span class="nav-icon">👶</span><span>Maternity</span></a></li>
+                <li class="nav-item"><a class="nav-link" onclick="showPage('reports')"><span class="nav-icon">📈</span><span>Reports</span></a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard" class="page-content active">
+                <div class="page-header"><h2>Dashboard</h2><p>Welcome to Baby Blessing Hospital Management System</p></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Total Patients</div><div class="stat-value" id="totalPatientsCount">40</div><div class="stat-change">+1 this month</div></div>
+                    <div class="stat-card"><div class="stat-label">Scheduled Appointments</div><div class="stat-value" id="totalAppointmentsCount">12</div><div class="stat-change">Upcoming visits</div></div>
+                    <div class="stat-card"><div class="stat-label">Monthly Deliveries</div><div class="stat-value">8</div><div class="stat-change">+2 from last month</div></div>
+                </div>
+                <div style="margin-bottom: 25px;"><h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px;">Quick Actions</h3>
+                    <div class="quick-actions">
+                        <div class="action-card" onclick="showPage('patients'); openModal('addPatientModal')"><div class="action-icon">➕</div><div class="action-label">Register Patient</div></div>
+                        <div class="action-card" onclick="showPage('appointments'); openModal('addAppointmentModal')"><div class="action-icon">📅</div><div class="action-label">Book Appointment</div></div>
+                        <div class="action-card" onclick="showPage('outpatient'); openModal('addConsultationModal')"><div class="action-icon">🏥</div><div class="action-label">Outpatient Visit</div></div>
+                        <div class="action-card" onclick="showPage('maternity'); openModal('addMaternityModal')"><div class="action-icon">👶</div><div class="action-label">Maternity Service</div></div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;">
+                    <div class="chart-container"><div class="chart-title">Appointments Trend</div><div class="chart-bar"><div class="bar" style="height: 40%;"><div class="bar-value">32</div><div class="bar-label">Jan</div></div><div class="bar" style="height: 50%;"><div class="bar-value">40</div><div class="bar-label">Feb</div></div><div class="bar" style="height: 60%;"><div class="bar-value">48</div><div class="bar-label">Mar</div></div><div class="bar" style="height: 70%;"><div class="bar-value">56</div><div class="bar-label">Apr</div></div></div></div>
+                    <div class="chart-container"><div class="chart-title">Patient Distribution</div><div style="padding: 15px; text-align: center;"><div style="display: inline-block; width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(#10b981 0deg 240deg, #059669 240deg 360deg); margin-bottom: 12px;"></div><div style="font-size: 12px; color: #6b7280;"><div>🟢 Outpatient: 67%</div><div>🟢 Maternity: 33%</div></div></div></div>
+                </div>
+            </div>
+
+            <!-- Patients Page -->
+            <div id="patients" class="page-content">
+                <div class="page-header"><h2>
+                Patient </h2><p>Manage patient records and information</p></div>
+                <button class="btn btn-primary" onclick="openModal('addPatientModal')" style="margin-bottom: 15px;">➕ Add Patient</button>
+                <div class="table-container">
+                    <div class="table-header"><h3>Patient List</h3><input type="text" id="patientSearch" placeholder="Search patients..."></div>
+                    <table>
+                        <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>DOB</th><th>Residence</th><th>Service</th><th>Status</th></tr></thead>
+                        <tbody id="patientTableBody">
+                            <tr><td>BBH-001</td><td>Mary Kipchoge</td><td>+254 712 345 678</td><td>1985-03-12</td><td>Nairobi</td><td>Outpatient</td><td><span class="badge badge-success">Active</span></td></tr>
+                            <tr><td>BBH-002</td><td>Jane Mwangi</td><td>+254 723 456 789</td><td>1990-07-25</td><td>Kiambu</td><td>Maternity</td><td><span class="badge badge-success">Active</span></td></tr>
+                            <tr><td>BBH-003</td><td>Sarah Ochieng</td><td>+254 734 567 890</td><td>1988-11-03</td><td>Kisumu</td><td>Outpatient</td><td><span class="badge badge-warning">Pending</span></td></tr>
+                            <tr><td>BBH-004</td><td>Grace Kariuki</td><td>+254 745 678 901</td><td>1995-02-18</td><td>Nakuru</td><td>Maternity</td><td><span class="badge badge-success">Active</span></td></tr>
+                            <tr><td>BBH-005</td><td>Rose Njeri</td><td>+254 756 789 012</td><td>1992-09-30</td><td>Eldoret</td><td>Outpatient</td><td><span class="badge badge-success">Active</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Appointments Page -->
+            <div id="appointments" class="page-content">
+                <div class="page-header"><h2>Appointments</h2><p>Schedule and manage patient appointments</p></div>
+                <button class="btn btn-primary" onclick="openModal('addAppointmentModal')" style="margin-bottom: 15px;">📅 Book Appointment</button>
+                <div class="table-container">
+                    <div class="table-header"><h3>Appointments</h3><input type="text" id="appointmentSearch" placeholder="Search appointments..."></div>
+                    <table>
+                        <thead><tr><th>Date</th><th>Time</th><th>Patient Name</th><th>Phone</th><th>Service</th><th>Status</th></tr></thead>
+                        <tbody id="appointmentTableBody">
+                            <tr><td>2026-04-13</td><td>09:00 AM</td><td>Mary Kipchoge</td><td>+254 712 345 678</td><td>Outpatient</td><td><span class="badge badge-success">Scheduled</span></td></tr>
+                            <tr><td>2026-04-13</td><td>10:30 AM</td><td>Jane Mwangi</td><td>+254 723 456 789</td><td>Maternity</td><td><span class="badge badge-success">Scheduled</span></td></tr>
+                            <tr><td>2026-04-14</td><td>02:00 PM</td><td>Sarah Ochieng</td><td>+254 734 567 890</td><td>Outpatient</td><td><span class="badge badge-warning">Pending</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Outpatient Page - Removed doctor selection, added previous illness/allergies -->
+            <div id="outpatient" class="page-content">
+                <div class="page-header"><h2>Outpatient Services</h2><p>Manage outpatient consultations and visits</p></div>
+                <button class="btn btn-primary" onclick="openModal('addConsultationModal')" style="margin-bottom: 15px;">🏥 New Consultation</button>
+                <div class="table-container">
+                    <div class="table-header"><h3>Consultation Records</h3></div>
+                    <table>
+                        <thead><tr><th>Date</th><th>Patient</th><th>Complaint</th><th>Previous Illness/Allergies</th><th>Diagnosis</th></tr></thead>
+                        <tbody id="consultationTableBody">
+                            <tr><td>2026-04-12</td><td>Mary Kipchoge</td><td>Fever & Cough</td><td>None</td><td>Common Cold</td></tr>
+                            <tr><td>2026-04-11</td><td>Sarah Ochieng</td><td>Back Pain</td><td>Asthma</td><td>Muscle Strain</td></tr>
+                            <tr><td>2026-04-10</td><td>Rose Njeri</td><td>Headache</td><td>Allergy to Penicillin</td><td>Tension Headache</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Maternity Page -->
+            <div id="maternity" class="page-content">
+                <div class="page-header"><h2>Maternity Services</h2><p>Track antenatal, delivery, and postnatal care</p></div>
+                <button class="btn btn-primary" onclick="openModal('addMaternityModal')" style="margin-bottom: 15px;">👶 New Service</button>
+                <div class="table-container">
+                    <div class="table-header"><h3>Maternity Records</h3></div>
+                    <table>
+                        <thead><tr><th>Date</th><th>Patient</th><th>Service</th><th>Week/Status</th><th>Notes</th></tr></thead>
+                        <tbody id="maternityTableBody">
+                            <tr><td>2026-04-12</td><td>Jane Mwangi</td><td>Antenatal</td><td>Week 28</td><td>Regular checkup</td></tr>
+                            <tr><td>2026-04-10</td><td>Grace Kariuki</td><td>Postnatal</td><td>Day 5</td><td>Recovery good</td></tr>
+                            <tr><td>2026-04-08</td><td>Jane Mwangi</td><td>Antenatal</td><td>Week 26</td><td>Routine visit</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reports" class="page-content">
+                <div class="page-header"><h2>Reports & Analytics</h2><p>Hospital performance and statistics</p></div>
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-label">Total Patients</div><div class="stat-value">85</div><div class="stat-change">Outpatient: 45 | Maternity: 15</div></div>
+                    <div class="stat-card"><div class="stat-label">Monthly Appointments</div><div class="stat-value">40</div><div class="stat-change">Avg: 9.5 per day</div></div>
+                    <div class="stat-card"><div class="stat-label">Staff Count</div><div class="stat-value">3</div><div class="stat-change">Doctors: 1 | Nurses: 2 | Admin: 1</div></div>
+                </div>
+                <div class="chart-container"><div class="chart-title">Quarterly Patient Visits</div><div class="chart-bar"><div class="bar" style="height: 45%;"><div class="bar-value">45</div><div class="bar-label">Q1</div></div><div class="bar" style="height: 60%;"><div class="bar-value">50</div><div class="bar-label">Q2</div></div><div class="bar" style="height: 55%;"><div class="bar-value">75</div><div class="bar-label">Q3</div></div><div class="bar" style="height: 70%;"><div class="bar-value">65</div><div class="bar-label">Q4</div></div></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Registration Modal - Added DOB, Residence, Next of Kin -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Register New Patient</h3><button class="close-btn" onclick="closeModal('addPatientModal')">&times;</button></div>
+            <form onsubmit="handleAddPatient(event)">
+                <div class="form-row">
+                    <div class="form-group"><label>First Name *</label><input type="text" id="patientFirstName" required></div>
+                    <div class="form-group"><label>Last Name *</label><input type="text" id="patientLastName" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Date of Birth *</label><input type="date" id="patientDOB" required></div>
+                    <div class="form-group"><label>Gender</label><select id="patientGender"><option>Select gender</option><option>Male</option><option>Female</option></select></div>
+                </div>
+                <div class="form-group"><label>Phone Number *</label><input type="tel" id="patientPhone" required></div>
+                <div class="form-group"><label>Email</label><input type="email" id="patientEmail"></div>
+                <div class="form-group"><label>Residence / Address *</label><input type="text" id="patientResidence" required placeholder="City/Town, Estate, Landmark"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Next of Kin Name *</label><input type="text" id="patientNextOfKinName" required></div>
+                    <div class="form-group"><label>Next of Kin Phone *</label><input type="tel" id="patientNextOfKinPhone" required></div>
+                </div>
+                <div class="form-group"><label>Next of Kin Relationship</label><input type="text" id="patientNextOfKinRelation" placeholder="e.g., Spouse, Parent, Sibling"></div>
+                <div class="form-group"><label>Service Type *</label><select id="patientService" required><option>Select service type</option><option>Outpatient</option><option>Maternity</option></select></div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Register</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addPatientModal')" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Book Appointment</h3><button class="close-btn" onclick="closeModal('addAppointmentModal')">&times;</button></div>
+            <form onsubmit="handleAddAppointment(event)">
+                <div class="form-row">
+                    <div class="form-group"><label>Full Name *</label><input type="text" id="appointmentFullName" required placeholder="Enter patient's full name"></div>
+                    <div class="form-group"><label>Phone Number *</label><input type="tel" id="appointmentPhone" required placeholder="+254 XXX XXX XXX"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Date *</label><input type="date" id="appointmentDate" required></div>
+                    <div class="form-group"><label>Time *</label><input type="time" id="appointmentTime" required></div>
+                </div>
+                <div class="form-group"><label>Service Type *</label><select id="appointmentService" required><option>Select service type</option><option>Outpatient</option><option>Maternity</option></select></div>
+                <div class="form-group"><label>Additional Notes (Optional)</label><textarea id="appointmentNotes" rows="2" placeholder="Any specific concerns or notes"></textarea></div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Book Appointment</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addAppointmentModal')" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Outpatient Consultation Modal - Removed doctor selection, added previous illness/allergies -->
+    <div id="addConsultationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>New Consultation</h3><button class="close-btn" onclick="closeModal('addConsultationModal')">&times;</button></div>
+            <form onsubmit="handleAddConsultation(event)">
+                <div class="form-group"><label>Patient *</label><select id="consultationPatient" required><option>Select patient</option><option>Mary Kipchoge</option><option>Sarah Ochieng</option><option>Rose Njeri</option></select></div>
+                <div class="form-group"><label>Chief Complaint *</label><textarea id="consultationComplaint" rows="2" required placeholder="Enter chief complaint"></textarea></div>
+                <div class="form-group"><label>Previous Illness / Medical History</label><textarea id="consultationPrevIllness" rows="2" placeholder="Previous illnesses, chronic conditions, surgeries"></textarea></div>
+                <div class="form-group"><label>Allergies</label><textarea id="consultationAllergies" rows="2" placeholder="List any allergies (medications, food, environmental)"></textarea></div>
+                <div class="form-group"><label>Diagnosis</label><textarea id="consultationDiagnosis" rows="2" placeholder="Enter diagnosis"></textarea></div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Consultation</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addConsultationModal')" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Maternity Modal -->
+    <div id="addMaternityModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Maternity Service</h3><button class="close-btn" onclick="closeModal('addMaternityModal')">&times;</button></div>
+            <form onsubmit="handleAddMaternity(event)">
+                <div class="form-group"><label>Patient *</label><select id="maternityPatient" required><option>Select patient</option><option>Jane Mwangi</option><option>Grace Kariuki</option></select></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Service Type *</label><select id="maternityServiceType" required><option>Select service type</option><option>Antenatal</option><option>Delivery</option><option>Postnatal</option></select></div>
+                    <div class="form-group"><label>Date *</label><input type="date" id="maternityDate" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Week of Pregnancy</label><input type="number" id="maternityWeek" min="0" max="42" placeholder="Enter week"></div>
+                    <div class="form-group"><label>Blood Pressure</label><input type="text" id="maternityBP" placeholder="e.g., 120/80"></div>
+                </div>
+                <div class="form-group"><label>Clinical Notes</label><textarea id="maternityNotes" rows="2" placeholder="Additional observations or notes"></textarea></div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Service</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addMaternityModal')" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let appointmentsList = [
+            { date: "2026-04-13", time: "09:00 AM", patientName: "Mary Kipchoge", phone: "+254 712 345 678", service: "Outpatient", status: "Scheduled" },
+            { date: "2026-04-13", time: "10:30 AM", patientName: "Jane Mwangi", phone: "+254 723 456 789", service: "Maternity", status: "Scheduled" },
+            { date: "2026-04-14", time: "02:00 PM", patientName: "Sarah Ochieng", phone: "+254 734 567 890", service: "Outpatient", status: "Pending" }
+        ];
+        
+        let maternityRecords = [
+            { date: "2026-04-12", patient: "Jane Mwangi", service: "Antenatal", weekStatus: "Week 28", notes: "Regular checkup" },
+            { date: "2026-04-10", patient: "Grace Kariuki", service: "Postnatal", weekStatus: "Day 5", notes: "Recovery good" },
+            { date: "2026-04-08", patient: "Jane Mwangi", service: "Antenatal", weekStatus: "Week 26", notes: "Routine visit" }
+        ];
+
+        let consultationsList = [
+            { date: "2026-04-12", patient: "Mary Kipchoge", complaint: "Fever & Cough", prevIllness: "None", allergies: "None", diagnosis: "Common Cold" },
+            { date: "2026-04-11", patient: "Sarah Ochieng", complaint: "Back Pain", prevIllness: "Asthma", allergies: "None", diagnosis: "Muscle Strain" },
+            { date: "2026-04-10", patient: "Rose Njeri", complaint: "Headache", prevIllness: "None", allergies: "Penicillin", diagnosis: "Tension Headache" }
+        ];
+
+        function renderAppointmentsTable() {
+            const tbody = document.getElementById('appointmentTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            appointmentsList.forEach(apt => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = apt.date;
+                row.insertCell(1).innerText = apt.time;
+                row.insertCell(2).innerText = apt.patientName;
+                row.insertCell(3).innerText = apt.phone;
+                row.insertCell(4).innerText = apt.service;
+                row.insertCell(5).innerHTML = `<span class="badge badge-success">${apt.status}</span>`;
+            });
+            document.getElementById('totalAppointmentsCount').innerText = appointmentsList.length;
+        }
+
+        function renderMaternityTable() {
+            const tbody = document.getElementById('maternityTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            maternityRecords.forEach(rec => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = rec.date;
+                row.insertCell(1).innerText = rec.patient;
+                row.insertCell(2).innerText = rec.service;
+                row.insertCell(3).innerText = rec.weekStatus;
+                row.insertCell(4).innerText = rec.notes;
+            });
+        }
+
+        function renderConsultationTable() {
+            const tbody = document.getElementById('consultationTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            consultationsList.forEach(consult => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = consult.date;
+                row.insertCell(1).innerText = consult.patient;
+                row.insertCell(2).innerText = consult.complaint;
+                const prevAllergy = consult.prevIllness + (consult.allergies !== 'None' ? ` | Allergy: ${consult.allergies}` : '');
+                row.insertCell(3).innerText = prevAllergy;
+                row.insertCell(4).innerText = consult.diagnosis;
+            });
+        }
+
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page-content');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            if (event && event.target) {
+                const activeLink = event.target.closest('.nav-link');
+                if (activeLink) activeLink.classList.add('active');
+            }
+        }
+        
+        function openModal(modalId) { document.getElementById(modalId).style.display = 'block'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+        
+        window.onclick = function(event) { 
+            if (event.target.classList.contains('modal')) { 
+                event.target.style.display = 'none'; 
+            } 
+        }
+        
+        function handleAddPatient(event) {
+            event.preventDefault();
+            const firstName = document.getElementById('patientFirstName')?.value || '';
+            const lastName = document.getElementById('patientLastName')?.value || '';
+            alert(`Patient ${firstName} ${lastName} registered successfully with complete details!`);
+            closeModal('addPatientModal');
+            event.target.reset();
+        }
+        
+        function handleAddAppointment(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('appointmentFullName').value;
+            const phone = document.getElementById('appointmentPhone').value;
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const service = document.getElementById('appointmentService').value;
+            
+            if (!fullName || !phone || !date || !time || service === 'Select service type') {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            const newAppointment = {
+                date: date,
+                time: time,
+                patientName: fullName,
+                phone: phone,
+                service: service,
+                status: "Scheduled"
+            };
+            appointmentsList.push(newAppointment);
+            renderAppointmentsTable();
+            alert(`Appointment booked for ${fullName} on ${date} at ${time}`);
+            closeModal('addAppointmentModal');
+            event.target.reset();
+        }
+        
+        function handleAddConsultation(event) {
+            event.preventDefault();
+            const patient = document.getElementById('consultationPatient').value;
+            const complaint = document.getElementById('consultationComplaint').value;
+            const prevIllness = document.getElementById('consultationPrevIllness').value || 'None';
+            const allergies = document.getElementById('consultationAllergies').value || 'None';
+            const diagnosis = document.getElementById('consultationDiagnosis').value || 'Pending';
+            const today = new Date().toISOString().split('T')[0];
+            
+            const newConsult = {
+                date: today,
+                patient: patient,
+                complaint: complaint,
+                prevIllness: prevIllness,
+                allergies: allergies,
+                diagnosis: diagnosis
+            };
+            consultationsList.push(newConsult);
+            renderConsultationTable();
+            alert(`Consultation recorded for ${patient}`);
+            closeModal('addConsultationModal');
+            event.target.reset();
+        }
+        
+        function handleAddMaternity(event) {
+            event.preventDefault();
+            const patient = document.getElementById('maternityPatient').value;
+            const serviceType = document.getElementById('maternityServiceType').value;
+            const date = document.getElementById('maternityDate').value;
+            const week = document.getElementById('maternityWeek').value;
+            const bp = document.getElementById('maternityBP').value;
+            const notes = document.getElementById('maternityNotes').value;
+            
+            if (patient === 'Select patient' || serviceType === 'Select service type' || !date) {
+                alert('Please fill required fields');
+                return;
+            }
+            
+            const weekStatus = week ? `Week ${week}` : (serviceType === 'Postnatal' ? 'Postnatal care' : 'Not specified');
+            const newRecord = {
+                date: date,
+                patient: patient,
+                service: serviceType,
+                weekStatus: weekStatus,
+                notes: notes || (bp ? `BP: ${bp}` : 'Routine checkup')
+            };
+            maternityRecords.push(newRecord);
+            renderMaternityTable();
+            alert(`Maternity service recorded for ${patient} (${serviceType})`);
+            closeModal('addMaternityModal');
+            event.target.reset();
+        }
+        
+        function setupSearch() {
+            const searchInput = document.getElementById('appointmentSearch');
+            if (searchInput) {
+                searchInput.addEventListener('keyup', function() {
+                    const term = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('#appointmentTableBody tr');
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(term) ? '' : 'none';
+                    });
+                });
+            }
+            const patientSearch = document.getElementById('patientSearch');
+            if (patientSearch) {
+                patientSearch.addEventListener('keyup', function() {
+                    const term = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('#patientTableBody tr');
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(term) ? '' : 'none';
+                    });
+                });
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            renderAppointmentsTable();
+            renderMaternityTable();
+            renderConsultationTable();
+            setupSearch();
+        });
+    </script>
+</body>
+</html>
